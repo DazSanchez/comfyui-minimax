@@ -37,9 +37,10 @@ FYI: this template is built for CUDA 13.0 and above.
 | Variable | Default | What it does |
 |---|---|---|
 | `download_minimax_h3` | false | Downloads the models and installs all fifteen workflows. Set it to true. |
-| `download_minimax_image` | false | Downloads MiniMax H3 Image and installs two workflows for it, text to image and image edit, under `MiniMax H3 Image`. Follows `minimax_quant`. Works independently of `download_minimax_h3`. |
+| `download_minimax_image` | false | Downloads MiniMax H3 Image and installs two workflows for it, text to image and image edit, under `MiniMax H3 Image`. Follows `minimax_image_quant`. Works independently of `download_minimax_h3`. |
 | `download_viggle_animate` | false | Downloads the pruned BF16 Viggle-Animate model, original full DMD LoRA, frozen conditioning, video VAE and RIFE 4.26 interpolation weights (`models/frame_interpolation`). No workflows ship for it, and this template does not install the Viggle node pack. Works independently of `download_minimax_h3`. |
 | `minimax_quant` | int8 | Which build to download: int8, fp8, nvfp4, or bf16 (also accepted as false) for the full base. You can leave this alone. |
+| `minimax_image_quant` | int8 | Which build to download for MiniMax H3 Image: int8, fp8, nvfp4, or bf16 (also accepted as false), or `small` for the w4a8 and nvfp4 pair. You can leave this alone. See below. |
 | `LLM_KEY` | empty | Optional fallback when the OpenRouter API Key box is blank. I2V/T2V use OpenRouter Simple: box value, then `OPENROUTER_API_KEY`, then `LLM_KEY`. R2V keeps its Reference Pack key box. |
 | `civitai_token` | empty | Your CivitAI API token |
 | `CIVITAI_LORAS` | empty | Comma-separated CivitAI version IDs. They go to `models/loras`. |
@@ -82,7 +83,8 @@ with the Prompt Enhancer (on/off) switch. The edit workflow uses the MiniMax Ima
 the picture you want to change first, it becomes `<Picture 1>`, and up to eight more pictures can
 ride along as references. Both start at 4 megapixels, the low end of what this model handles well.
 
-It follows `minimax_quant`. int8, fp8 and nvfp4 all download
+It follows `minimax_image_quant`, its own variable, so the image build is chosen independently of
+the video one. int8, fp8 and nvfp4 all download
 `minimax_h3_image_pruned_int8_convrot.safetensors` (about 21 GB), since there is no fp8 or nvfp4
 build of this model. bf16 (or false) downloads the full `minimax_h3_image_pruned_bf16.safetensors`
 (about 40 GB) instead. The text encoder is the same int8 Qwen3-VL file the video workflows use, so
@@ -90,6 +92,41 @@ it is downloaded once if you turn on both. The VAE is ostris's
 `ostris_h3_image_vae_fp16.safetensors` (about 1.2 GB). On its own, the image download is about 57 GB
 on int8 and 76 GB on bf16. With `download_minimax_h3` also on, add about 30 GB to the video sizes
 above (about 49 GB on bf16).
+
+### Hardware
+
+Give the pod at least 48 GB of VRAM and 64 GB of system RAM for the image workflows. The int8
+bundle is about 57 GB of models: a 21 GB diffusion model, a 27 GB Qwen3-VL-32B text encoder, a 7 GB
+prompt enhancer and the VAE. Stay away from 48 GB cards that come with only 50 GB of system RAM,
+such as the A40 and the RTX A6000: the weights do not fit in host RAM, so the pod runs out of
+memory before the GPU does. An RTX 6000 Ada (48 GB, 167 GB RAM) or an L40S (48 GB, 94 GB RAM) is
+enough; an A100 PCIe (80 GB) or an RTX PRO 6000 Blackwell (96 GB) leaves room to raise the output
+size well past 4 megapixels.
+
+### The small build: `minimax_image_quant=small`
+
+On a 48 GB card, set `minimax_image_quant` to `small`. The pod then downloads the smaller builds
+instead, about 37 GB of models in total:
+
+| Role | File | Size |
+|---|---|---|
+| Diffusion model | `minimax_h3_image_pruned_w4a8.safetensors` | about 12.5 GB |
+| Text encoder | `qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` | about 15.7 GB |
+
+The prompt enhancer and the VAE are the same files as before. The loaders are pointed at the
+downloaded files for you, so you never touch a dropdown. nvfp4 runs emulated on Ada and older
+cards, which is slower than on a 50-series card, and w4a8 and nvfp4 are newer builds than int8, so
+render one image and check it before you trust a batch.
+
+`minimax_image_quant` is not one of the template's own environment variables, so add it yourself:
+click Edit Template, open the environment variables tab, and add `minimax_image_quant` with the
+value `small`.
+
+The `small` profile swaps the image models. The text encoder swap is by file name, so it reaches the
+video workflows too: with `download_minimax_h3` also on, the video workflows end up pointing at the
+nvfp4 encoder as well, which is the same model in a smaller build. The int8 encoder is still
+downloaded, because the video profile asks for it, so the pod carries both encoders and the
+download grows by about 16 GB.
 
 MiniMax H3 Image has its own license, which is different from MiniMax H3's: if your annual revenue
 is above 1 million USD, or you offer it as a hosted service to others, you need written permission

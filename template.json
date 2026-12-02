@@ -82,7 +82,7 @@
       }
     },
     {
-      "env": "minimax_quant",
+      "env": "minimax_image_quant",
       "default": "int8",
       "flags": [
         "download_minimax_image"
@@ -107,6 +107,10 @@
         "bf16": {
           "image_dit": "minimax_h3_image_pruned_bf16.safetensors",
           "text_encoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+        },
+        "small": {
+          "image_dit": "minimax_h3_image_pruned_w4a8.safetensors",
+          "text_encoder": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"
         }
       }
     }
