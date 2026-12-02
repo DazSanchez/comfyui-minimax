@@ -78,8 +78,12 @@ latest LightX2V 8-step builds (FL2V v1.2 and Ref2V v1.1) are also downloaded as 
 Set `download_minimax_image` to true to add MiniMax H3 Image, the still-image model in the H3
 family. One checkpoint does both text to image and image editing. Two workflows land under
 `MiniMax H3 Image` in the Workflows tab, Text to Image and Image Edit, laid out like the video ones.
-Both include ComfyUI's optional local prompt enhancer (Qwen3.5 9B) that needs no API key; turn it off
-with the Prompt Enhancer (on/off) switch. The edit workflow uses the MiniMax Image References Manager node: add
+Both include ComfyUI's optional local prompt enhancer (an abliterated Qwen3.5 9B,
+`Heretical-Qwen3.5-9B-fp8.safetensors`) that needs no API key; turn it off
+with the Prompt Enhancer (on/off) switch. The enhancer is the heretic-abliterated build of
+Qwen3.5 9B, so it does not refuse explicit prompts: the caption it writes keeps the explicit
+instructions you asked for instead of answering them with a refusal.
+The edit workflow uses the MiniMax Image References Manager node: add
 the picture you want to change first, it becomes `<Picture 1>`, and up to eight more pictures can
 ride along as references. Both start at 4 megapixels, the low end of what this model handles well.
 
@@ -89,14 +93,14 @@ the video one. int8, fp8 and nvfp4 all download
 build of this model. bf16 (or false) downloads the full `minimax_h3_image_pruned_bf16.safetensors`
 (about 40 GB) instead. The text encoder is the same int8 Qwen3-VL file the video workflows use, so
 it is downloaded once if you turn on both. The VAE is ostris's
-`ostris_h3_image_vae_fp16.safetensors` (about 1.2 GB). On its own, the image download is about 57 GB
-on int8 and 76 GB on bf16. With `download_minimax_h3` also on, add about 30 GB to the video sizes
+`ostris_h3_image_vae_fp16.safetensors` (about 1.2 GB). On its own, the image download is about 61 GB
+on int8 and 80 GB on bf16. With `download_minimax_h3` also on, add about 30 GB to the video sizes
 above (about 49 GB on bf16).
 
 ### Hardware
 
 Give the pod at least 48 GB of VRAM and 64 GB of system RAM for the image workflows. The int8
-bundle is about 57 GB of models: a 21 GB diffusion model, a 27 GB Qwen3-VL-32B text encoder, a 7 GB
+bundle is about 61 GB of models: a 21 GB diffusion model, a 27 GB Qwen3-VL-32B text encoder, a 12 GB
 prompt enhancer and the VAE. Stay away from 48 GB cards that come with only 50 GB of system RAM,
 such as the A40 and the RTX A6000: the weights do not fit in host RAM, so the pod runs out of
 memory before the GPU does. An RTX 6000 Ada (48 GB, 167 GB RAM) or an L40S (48 GB, 94 GB RAM) is
@@ -106,7 +110,7 @@ size well past 4 megapixels.
 ### The small build: `minimax_image_quant=small`
 
 On a 48 GB card, set `minimax_image_quant` to `small`. The pod then downloads the smaller builds
-instead, about 37 GB of models in total:
+instead, about 41 GB of models in total:
 
 | Role | File | Size |
 |---|---|---|

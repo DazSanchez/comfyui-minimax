@@ -5,13 +5,14 @@
 L40S). It boots the same ComfyUI + node set as the upstream release, with one
 difference: the template repo is cloned from a **fork** that carries the
 `small` swap profile, so the pod downloads the small builds instead of the
-57 GB int8 bundle.
+61 GB int8 bundle.
 
 | | int8 (upstream default) | small (this image) |
 |---|---|---|
 | Diffusion model | `minimax_h3_image_pruned_int8_convrot` ~21 GB | `minimax_h3_image_pruned_w4a8` ~12.5 GB |
 | Text encoder | `qwen3vl_32b_minimax_h3_int8_convrot` ~27 GB | `qwen3vl_32b_minimax_h3_nvfp4_awq` ~15.7 GB |
-| Total download | ~57 GB | ~36.7 GB |
+| Prompt enhancer | `Heretical-Qwen3.5-9B-fp8` ~12 GB | same file ~12 GB |
+| Total download | ~61 GB | ~41 GB |
 
 ## Why an image is needed at all
 
@@ -77,7 +78,7 @@ would then point at the nvfp4 encoder as well, and both encoders land on disk
 ## Rollback
 
 Point the template back at `hearmeman/comfyui-minimax-template:v14`. It has no
-`small` profile, so it boots the int8 bundle (57 GB, needs a bigger card).
+`small` profile, so it boots the int8 bundle (61 GB, needs a bigger card).
 
 ## Verifying a build
 

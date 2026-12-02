@@ -3,8 +3,8 @@
 
 download_minimax_image installs two MiniMax H3 Image workflows laid out like the
 video family, Text to Image and Image Edit, each carrying ComfyUI's stock local
-prompt enhancer (Qwen3.5 9B through TextGenerateV2, no API key), and follows
-minimax_quant through its own swap group: int8, fp8 and nvfp4 all
+prompt enhancer (an abliterated Qwen3.5 9B through TextGenerateV2, no API key),
+and follows minimax_quant through its own swap group: int8, fp8 and nvfp4 all
 load the int8 DiT (there is no fp8 or nvfp4 build), bf16 and false load the
 full bf16 DiT. The text encoder is the video template's int8 Qwen3-VL in every
 profile, so turning on both flags never puts a second encoder on the volume.
@@ -23,7 +23,7 @@ REPO = Path(__file__).resolve().parents[1]
 FOLDER = 'MiniMax H3 Image'
 WORKFLOWS = {f'{FOLDER}/MiniMax H3 Image - Text to Image.json',
              f'{FOLDER}/MiniMax H3 Image - Image Edit.json'}
-ENHANCER = 'qwen3.5_9b_w4a8_gptq.safetensors'
+ENHANCER = 'Heretical-Qwen3.5-9B-fp8.safetensors'
 VAE = 'ostris_h3_image_vae_fp16.safetensors'
 REFS = 'MiniMaxH3ImageReferencePack'
 RETIRED = {'minimax_h3_image_vae_fp16.safetensors'}
@@ -35,7 +35,8 @@ SHARED = {
     TEXT_ENCODER: ('https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/'
                    f'text_encoders/{TEXT_ENCODER}', 'text_encoders'),
     VAE: (f'https://huggingface.co/ostris/ostris_h3_image_vae/resolve/main/{VAE}', 'vae'),
-    ENHANCER: ('https://huggingface.co/Comfy-Org/Qwen3.5/resolve/main/text_encoders/'
+    ENHANCER: ('https://huggingface.co/Bedovyy/Heretical-Qwen3.5-9B-Comfy/resolve/'
+               'main/text_encoders/'
                f'{ENHANCER}', 'text_encoders'),
 }
 DITS = {INT8, BF16}

@@ -1808,19 +1808,19 @@
               "Node name for S&R": "CLIPLoader",
               "models": [
                 {
-                  "name": "qwen3.5_9b_w4a8_gptq.safetensors",
-                  "url": "https://huggingface.co/Comfy-Org/Qwen3.5/resolve/main/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors",
+                  "name": "Heretical-Qwen3.5-9B-fp8.safetensors",
+                  "url": "https://huggingface.co/Bedovyy/Heretical-Qwen3.5-9B-Comfy/resolve/main/text_encoders/Heretical-Qwen3.5-9B-fp8.safetensors",
                   "directory": "text_encoders"
                 }
               ]
             },
             "widgets_values": [
-              "qwen3.5_9b_w4a8_gptq.safetensors",
+              "Heretical-Qwen3.5-9B-fp8.safetensors",
               "minimax",
               "default"
             ],
             "widgets_values_named": {
-              "clip_name": "qwen3.5_9b_w4a8_gptq.safetensors",
+              "clip_name": "Heretical-Qwen3.5-9B-fp8.safetensors",
               "type": "minimax",
               "device": "default"
             },
