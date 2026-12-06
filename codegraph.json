@@ -1,0 +1,7 @@
+{
+  "extensions": {
+    ".json": "yaml",
+    ".sh": "yaml",
+    ".md": "yaml"
+  }
+}
