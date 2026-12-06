@@ -187,6 +187,71 @@
       ]
     },
     {
+      "id": "minimax-h3-subject-swap-custom-prompt",
+      "file": "workflows/MiniMax H3/Subject Swap/MiniMax - Subject Swap - Custom Prompt.json",
+      "title": "MiniMax H3 subject swap · Custom Prompt",
+      "description": "Replace one subject in a reference video with the subject from a photo. You write the prompt, so no API key and no external calls.",
+      "model": "MiniMax H3",
+      "output": "Video",
+      "tags": [
+        "MiniMax H3",
+        "reference-to-video",
+        "video-editing",
+        "subject-swap",
+        "audio",
+        "ComfyUI"
+      ],
+      "status": "published",
+      "publishedAt": "2026-12-06T00:00:00Z",
+      "notes": [
+        "Add the replacement photo first, then the plate video: the photo becomes <Picture 1>, the plate <Video 1> and its soundtrack <Audio 1>.",
+        "Replace every {...} placeholder in the direction box before running. The text is sent to MiniMax H3 verbatim.",
+        "No API key is needed: prompt_provider is none, so nothing leaves the pod."
+      ],
+      "difficulty": "Advanced",
+      "inputs": [
+        "Image",
+        "Video",
+        "Text"
+      ],
+      "outputs": [
+        "Video",
+        "Audio"
+      ],
+      "body": "Swap one subject in a reference video for the subject in a photo, and keep everything else about the plate: camera, motion, timing, lighting and sound.\n\n**How it works**\n- Add the replacement **photo** first, then the **plate video**. The reference tiles show the tag each asset gets: the photo is `<Picture 1>`, the plate is `<Video 1>` and its soundtrack is `<Audio 1>`.\n- Write the six-section replacement prompt in the node's direction box. It is passed to MiniMax H3 verbatim, because `prompt_provider` is `none`.\n- Queue. The plate's motion is inherited frame for frame, so the swap follows the original performance instead of inventing a new one.\n\n**Great for:**\n- Putting a product into an existing clip without reshooting it\n- Swapping a person or a character into footage you already have\n- Keeping a shot's camera work, timing and soundtrack while changing one thing\n\n**No key, no external calls.** Nothing in this graph talks to a prompt-writing service. `job_type` is set to `replacement`, which does nothing while the provider is `none`; it keeps the graph correct if the provider is ever switched on.",
+      "settings": [
+        {
+          "label": "GPU",
+          "value": [
+            "A100 80GB",
+            "H100",
+            "H200",
+            "RTX PRO 6000"
+          ]
+        },
+        {
+          "label": "Sampler",
+          "value": "euler"
+        },
+        {
+          "label": "Scheduler",
+          "value": "simple"
+        },
+        {
+          "label": "Turbo LoRA",
+          "value": "Pika 8-step turbo LoRA"
+        },
+        {
+          "label": "Steps",
+          "value": "8"
+        },
+        {
+          "label": "Shift",
+          "value": "12 video, 3 audio"
+        }
+      ]
+    },
+    {
       "id": "minimax-h3-refmod",
       "file": "workflows/MiniMax H3/MiniMax - RefMod.json",
       "title": "MiniMax H3 RefMod",

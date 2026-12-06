@@ -16,6 +16,15 @@
         "minimax_h3_sol_vae_int8_convrot.safetensors"
       ]
     },
+    "download_minimax_h3_ref": {
+      "default": false,
+      "workflows": [
+        "MiniMax H3/Subject Swap/MiniMax - Subject Swap - Custom Prompt.json"
+      ],
+      "extra_models": [
+        "pika_h3_flex_turbo_8step_hd_ref2va.safetensors"
+      ]
+    },
     "download_minimax_image": {
       "default": false,
       "folders": [
@@ -76,6 +85,35 @@
         },
         "bf16": {
           "fl2va": "minimax_h3_fl2va_bf16.safetensors",
+          "ref2va": "minimax_h3_ref2va_bf16.safetensors",
+          "text_encoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+        }
+      }
+    },
+    {
+      "env": "minimax_quant",
+      "default": "int8",
+      "flags": [
+        "download_minimax_h3_ref"
+      ],
+      "profiles": {
+        "int8": {
+          "ref2va": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+          "text_encoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+        },
+        "fp8": {
+          "ref2va": "minimax_h3_ref2va_pruned_fp8_scaled.safetensors",
+          "text_encoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+        },
+        "nvfp4": {
+          "ref2va": "minimax_h3_ref2va_pruned_fp8_scaled.safetensors",
+          "text_encoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+        },
+        "false": {
+          "ref2va": "minimax_h3_ref2va_bf16.safetensors",
+          "text_encoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
+        },
+        "bf16": {
           "ref2va": "minimax_h3_ref2va_bf16.safetensors",
           "text_encoder": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors"
         }
