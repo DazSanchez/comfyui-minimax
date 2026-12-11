@@ -207,7 +207,7 @@ add models, and never size it above what you need.
 | `B2_BUCKET` | `hsanchez-comfyui` |
 | `B2_KEY_ID` | `{{ RUNPOD_SECRET_b2_key_id }}` |
 | `B2_APPLICATION_KEY` | `{{ RUNPOD_SECRET_b2_application_key }}` |
-| `B2_PREFIX` | `jobs` (optional) |
+| `B2_PREFIX` | `minimax-h3-image/jobs` — must start with the key's `namePrefix` |
 | `B2_URL_TTL` | `604800` (optional, 7 days is Backblaze's maximum) |
 | `WARMUP` | `1` to run the shipped graph once at worker start, so the first job does not pay the model load |
 
@@ -231,6 +231,14 @@ of chunked transfer encoding. Outputs are a few megabytes, so that is cheap.
 If uploads start failing again, reproduce it without any credentials: a signed
 `PUT` with dummy keys should come back as a clean `403 InvalidAccessKeyId`.
 Anything that drops the connection is a request-shape problem, not a key problem.
+
+### The key's name prefix
+
+The B2 key is scoped to the bucket **and** to a name prefix (`minimax-h3-image`),
+so every object the worker writes has to start with it. `B2_PREFIX` is set to
+`minimax-h3-image/jobs` for that reason; objects land at
+`minimax-h3-image/jobs/<job-id>/<file>`. Writing outside the prefix fails with
+`AccessDenied: not entitled`, which reads like a permissions problem but is not.
 
 ## Costs
 
