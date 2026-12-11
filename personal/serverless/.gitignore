@@ -1,0 +1,4 @@
+# The UI workflow this endpoint was built from. Kept out of git on purpose: it is
+# a scratch paste, not a published workflow, and anything under workflows/ would
+# need a catalog.json entry.
+workflows_ui/

@@ -1,0 +1,7 @@
+# Build context trim: the UI workflow is a scratch file and tools/ is dev-only.
+workflows_ui/
+tools/
+README.md
+build.sh
+.gitignore
+__pycache__/

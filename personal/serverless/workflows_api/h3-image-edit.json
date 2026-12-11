@@ -1,0 +1,281 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "minimax_h3_image_pruned_w4a8.safetensors",
+      "weight_dtype": "default"
+    },
+    "_meta": {
+      "title": "UNETLoader"
+    }
+  },
+  "2": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "type": "minimax",
+      "device": "default"
+    },
+    "_meta": {
+      "title": "CLIPLoader"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "ostris_h3_image_vae_fp16.safetensors"
+    },
+    "_meta": {
+      "title": "VAELoader"
+    }
+  },
+  "5": {
+    "class_type": "Power Lora Loader (rgthree)",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "clip": [
+        "2",
+        0
+      ],
+      "lora_1": {
+        "on": false,
+        "lora": "Your_Character_LoRA_Here.safetensors",
+        "strength": 1,
+        "strengthTwo": null
+      }
+    },
+    "_meta": {
+      "title": "Power Lora Loader (rgthree)"
+    }
+  },
+  "8": {
+    "class_type": "ResizeImageMaskNode",
+    "inputs": {
+      "input": [
+        "11",
+        0
+      ],
+      "resize_type": "scale total pixels",
+      "resize_type.megapixels": 4,
+      "scale_method": "area"
+    },
+    "_meta": {
+      "title": "Output Size"
+    }
+  },
+  "9": {
+    "class_type": "ResizeImageMaskNode",
+    "inputs": {
+      "input": [
+        "8",
+        0
+      ],
+      "resize_type": "scale to multiple",
+      "resize_type.multiple": 32,
+      "scale_method": "area"
+    },
+    "_meta": {
+      "title": "ResizeImageMaskNode"
+    }
+  },
+  "10": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "GetImageSize"
+    }
+  },
+  "11": {
+    "class_type": "MiniMaxH3ImageReferencePack",
+    "inputs": {
+      "direction": "Change the background of <Picture 1> to a sunlit beach at golden hour with soft waves behind. Keep the subject, their pose, face, clothing and the camera angle exactly as they are, and match the warm evening light on the subject.",
+      "references_json": "{\"references\":[]}",
+      "system_prompt": "",
+      "prompt_provider": "none",
+      "openrouter_api_key": "",
+      "openrouter_model": "google/gemini-3-flash-preview",
+      "reasoning_effort": "medium",
+      "api_base": "",
+      "local_model_slug": "",
+      "max_reference_edge": 2048
+    },
+    "_meta": {
+      "title": "MiniMaxH3ImageReferencePack"
+    }
+  },
+  "12": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 42
+    },
+    "_meta": {
+      "title": "RandomNoise"
+    }
+  },
+  "13": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "euler"
+    },
+    "_meta": {
+      "title": "KSamplerSelect"
+    }
+  },
+  "14": {
+    "class_type": "BasicScheduler",
+    "inputs": {
+      "model": [
+        "5",
+        0
+      ],
+      "scheduler": "simple",
+      "steps": 6,
+      "denoise": 1
+    },
+    "_meta": {
+      "title": "BasicScheduler"
+    }
+  },
+  "15": {
+    "class_type": "MiniMaxH3ImageConditioning",
+    "inputs": {
+      "clip": [
+        "5",
+        1
+      ],
+      "vae": [
+        "3",
+        0
+      ],
+      "images.image_0": [
+        "9",
+        0
+      ],
+      "images.image_1": [
+        "11",
+        1
+      ],
+      "images.image_2": [
+        "11",
+        2
+      ],
+      "images.image_3": [
+        "11",
+        3
+      ],
+      "images.image_4": [
+        "11",
+        4
+      ],
+      "images.image_5": [
+        "11",
+        5
+      ],
+      "images.image_6": [
+        "11",
+        6
+      ],
+      "images.image_7": [
+        "11",
+        7
+      ],
+      "images.image_8": [
+        "11",
+        8
+      ],
+      "prompt": "",
+      "width": [
+        "10",
+        0
+      ],
+      "height": [
+        "10",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "MiniMaxH3ImageConditioning"
+    }
+  },
+  "16": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "5",
+        0
+      ],
+      "conditioning": [
+        "15",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "BasicGuider"
+    }
+  },
+  "17": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "12",
+        0
+      ],
+      "guider": [
+        "16",
+        0
+      ],
+      "sampler": [
+        "13",
+        0
+      ],
+      "sigmas": [
+        "14",
+        0
+      ],
+      "latent_image": [
+        "15",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "SamplerCustomAdvanced"
+    }
+  },
+  "18": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "17",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "VAEDecode"
+    }
+  },
+  "19": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "18",
+        0
+      ],
+      "filename_prefix": "MiniMax-H3-Image/Edit"
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  }
+}

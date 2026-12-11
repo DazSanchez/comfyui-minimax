@@ -1,0 +1,7 @@
+{
+  "_comment": "Maps a model filename a posted workflow asks for to the file this worker's volume actually carries. Only unet_name, clip_name, vae_name and ckpt_name are remapped, and only when the value matches a key here. The volume is staged with the 'small' swap profile the original pod used (minimax_image_quant=small), so the two int8 filenames the published workflow names are remapped onto the small builds. A graph that already names the small files passes through untouched.",
+  "aliases": {
+    "minimax_h3_image_pruned_int8_convrot.safetensors": "minimax_h3_image_pruned_w4a8.safetensors",
+    "qwen3vl_32b_minimax_h3_int8_convrot.safetensors": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"
+  }
+}
