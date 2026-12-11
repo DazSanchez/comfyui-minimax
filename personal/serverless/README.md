@@ -7,11 +7,16 @@ bucket. Nothing bills while the endpoint is idle.
 
 | Piece | Value |
 |---|---|
-| Worker image | `docker.io/hsanchez/comfyui-minimax-serverless:v1` |
+| Endpoint | `p85fxkixw0hzxq` (`minimax-h3-image`), queue type, workers 0-1 |
+| Worker image | `docker.io/hsanchez/comfyui-minimax-serverless:v3` (public, no registry credential) |
 | Base image | `hearmeman/comfyui-minimax-template:v15` (public, ComfyUI 0.45.0, CUDA 13) |
-| Models | network volume `minimax-h3-image-models` (40 GB, CA-MTL-1), 29.41 GB used |
+| Models | network volume `q9m96qqoo0` (40 GB, CA-MTL-1), 28 GB used |
 | GPU | A40, pool `AMPERE_48` with `NVIDIA RTX A6000` excluded, CA-MTL-1, CUDA floor 13.0 |
 | Output | Backblaze B2 bucket `hsanchez-comfyui` (`us-east-005`), presigned GET links |
+
+The image is **public**, so the endpoint needs no registry credential. A private
+image needs a Runpod registry credential whose token is still valid; an expired
+one fails every worker with `IMAGE_AUTH_ERROR` and Runpod marks them unhealthy.
 
 ## The model set
 
@@ -145,10 +150,21 @@ repository's publishing rules are unaffected.
 ```bash
 cd <repo root>
 docker login
-HUB_USER=hsanchez ./personal/serverless/build.sh
+HUB_USER=hsanchez TAG=v3 PUSH=1 ./personal/serverless/build.sh
 ```
 
-Bump `TAG` for a new version; the endpoint's template points at the tag you choose.
+The endpoint carries the image directly (it has no template), so point it at the
+new tag:
+
+```bash
+# through the Runpod MCP tools
+update-endpoint  id=p85fxkixw0hzxq  body={"image": "docker.io/hsanchez/comfyui-minimax-serverless:v4"}
+```
+
+Changing the image does **not** restart a running worker: the old container keeps
+serving jobs until its idle timeout expires (120 s). To be sure a job runs on the
+new code, wait for the old worker to disappear (`list-endpoint-workers`) before
+submitting.
 
 ## Re-exporting the workflow
 
@@ -195,6 +211,27 @@ add models, and never size it above what you need.
 | `B2_URL_TTL` | `604800` (optional, 7 days is Backblaze's maximum) |
 | `WARMUP` | `1` to run the shipped graph once at worker start, so the first job does not pay the model load |
 
+## Backblaze upload quirks
+
+Backblaze's S3 API rejects two things botocore sends by default, and both look
+the same from the worker: the connection is dropped mid-upload, surfacing as
+`ssl.SSLEOFError: EOF occurred in violation of protocol` or a broken pipe.
+`handler.py` avoids both:
+
+- **`Expect: 100-continue`** on `PutObject` — B2 resets the connection. A
+  `before-send.s3.PutObject` hook strips the header; it is not part of the
+  signature, so removing it is safe.
+- **`aws-chunked` bodies with a trailing CRC32 checksum** (botocore ≥ 1.36 sends
+  these for every `PutObject`) — B2 does not accept the framing. The client sets
+  `request_checksum_calculation="when_required"` to turn them off.
+
+The body is also read into memory so the request gets a `Content-Length` instead
+of chunked transfer encoding. Outputs are a few megabytes, so that is cheap.
+
+If uploads start failing again, reproduce it without any credentials: a signed
+`PUT` with dummy keys should come back as a clean `403 InvalidAccessKeyId`.
+Anything that drops the connection is a request-shape problem, not a key problem.
+
 ## Costs
 
 | Item | Cost |
@@ -206,6 +243,6 @@ add models, and never size it above what you need.
 ## Teardown
 
 1. Delete the endpoint (workers scale to zero, so nothing is running).
-2. Delete the template.
-3. Delete the network volume - **the models go with it**.
-4. Delete the two Runpod secrets if you no longer want them.
+2. Delete the network volume - **the models go with it**.
+3. Delete the two Runpod secrets if you no longer want them.
+4. The worker image on Docker Hub can stay; nothing bills for it.

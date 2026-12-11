@@ -307,7 +307,7 @@ def collect_outputs(entry: dict[str, Any]) -> list[dict[str, Any]]:
 def b2_client():
     if not B2_CONFIGURED:
         return None
-    return boto3.client(
+    client = boto3.client(
         "s3",
         endpoint_url=B2_ENDPOINT_URL,
         region_name=B2_REGION,
@@ -319,14 +319,42 @@ def b2_client():
             signature_version="s3v4",
             s3={"addressing_style": "path"},
             retries={"max_attempts": 3, "mode": "standard"},
+            # botocore >= 1.36 wraps every PutObject body in `aws-chunked` with
+            # a trailing CRC32 checksum by default. Backblaze's S3 API does not
+            # accept that framing and drops the TLS connection mid-upload.
+            request_checksum_calculation="when_required",
+            response_checksum_validation="when_required",
         ),
     )
 
+    def drop_expect_header(request, **kwargs):
+        # botocore adds `Expect: 100-continue` to PutObject. Backblaze answers
+        # that by resetting the connection, which surfaces as a broken pipe or
+        # `ssl.SSLEOFError: EOF occurred in violation of protocol`. The header
+        # is not part of the signature, so removing it is safe.
+        request.headers.pop("Expect", None)
+
+    client.meta.events.register("before-send.s3.PutObject", drop_expect_header)
+    return client
+
 
 def upload_to_b2(client, key: str, path: Path, mime: str) -> str:
+    """PUT the object, then presign a GET link for it.
+
+    The body is read into memory on purpose: handing botocore a file object
+    makes it stream with `Transfer-Encoding: chunked`, which Backblaze also
+    rejects. A bytes body gives the request a Content-Length, and outputs are
+    only a few megabytes, so the copy is cheap.
+    """
+    body = path.read_bytes()
     try:
-        with path.open("rb") as handle:
-            client.put_object(Bucket=B2_BUCKET, Key=key, Body=handle, ContentType=mime)
+        client.put_object(
+            Bucket=B2_BUCKET,
+            Key=key,
+            Body=body,
+            ContentLength=len(body),
+            ContentType=mime,
+        )
         return client.generate_presigned_url(
             "get_object",
             Params={"Bucket": B2_BUCKET, "Key": key},
